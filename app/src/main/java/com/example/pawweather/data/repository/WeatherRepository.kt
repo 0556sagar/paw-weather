@@ -16,7 +16,7 @@ class WeatherRepository {
      * Search for cities/villages by name using Open-Meteo Geocoding API
      */
     suspend fun searchCities(query: String): List<SearchResult> {
-        val request = Request.Builder().url("$GEOQUE_URL?name=$query&count=5&language=en&format=json").build()
+        val request = Request.Builder().url("$GEOCODE_URL?name=$query&count=5&language=en&format=json").build()
         try {
             val response = client.newCall(request).execute()
             if (!response.isSuccessful) return emptyList()
