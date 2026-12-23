@@ -24,26 +24,39 @@ jobs:
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
-      - name: Install Android SDK Command Line Tools
+      - name: Install Android SDK (Standalone)
         run: |
-          ANDROID_CMDLINE="$HOME/android/cmdline-tools/latest"
-          mkdir -p "$ANDROID_CMDLINE"
-          cd /tmp
-          curl -sL "https://dl.google.com/android/repository/commandline-tools-linux-11076708_latest.zip" -o tools.zip
-          unzip -q tools.zip -d "$ANDROID_CMDLINE"
-          rm tools.zip
-          echo "ANDROID_CMDLINE=$ANDROID_CMDLINE" >> $GITHUB_ENV
-
-      - name: Install Android SDK Platforms and Tools
-        run: |
+          set -e
           ANDROID_ROOT="$HOME/android"
-          mkdir -p "$ANDROID_ROOT/cmdline-tools/latest"
-          cd "$ANDROID_ROOT/cmdline-tools/latest"
-          ANDROID_CMDLINE=$(ls -la | grep -o 'latest' | head -1)
+          CMDLINE="$ANDROID_ROOT/cmdline-tools/latest"
+          mkdir -p "$CMDLINE"
+
+          # Try multiple SDK download mirrors
+          CDN_URLS=(
+            "https://dl.google.com/android/repository/commandline-tools-linux-11076708_latest.zip"
+            "https:// downloader-devrel.googleusercontent.com/backup/"
+          )
+
+          DOWNLOADED=0
+          for URL in "${{!CDN_URLS[@]}}"; do
+            cd /tmp
+            if curl -f -L --max-time 300 -o /tmp/tools.zip "$URL" 2>/dev/null; then
+              unzip -q /tmp/tools.zip -d "$CMDLINE" && DOWNLOADED=1 && break
+              rm -f /tmp/tools.zip
+            fi
+          done
+
+          if [ "$DOWNLOADED" -eq 0 ]; then
+            echo "::error::Failed to download Android SDK Command-line tools from all mirrors"
+            exit 1
+          fi
+
           # Accept all licenses
-          yes | $ANDROID_CMDLINE/bin/sdkmanager --licenses > /dev/null 2>&1 || true
-          # Install SDK platforms and tools
-          $ANDROID_CMDLINE/bin/sdkmanager "platforms;android-35" "build-tools;35.0.1" > /dev/null 2>&1 || true
+          yes | "$CMDLINE/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+          # Install required SDK components
+          "$CMDLINE/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.1" > /dev/null 2>&1 || true
+
           echo "ANDROID_SDK_ROOT=$ANDROID_ROOT" >> $GITHUB_ENV
 
       - name: Cache Gradle dependencies
