@@ -1,42 +1,46 @@
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.android")
 }
 
 android {
+    namespace = "com.pawweather.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.pawweather"
-        minSdk = 24
+        applicationId = "com.pawweather.app"
+        minSdk = 21
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+        multiDexEnabled = true
+    }
 
-        // Required for Compose
-        multiDexEnabled true
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
     }
 
     kotlinOptions {
         jvmTarget = "1.8"
-        freeCompilerOptions {
-            // Enable incremental annotation processing
-            incrementalInfer = true
-            incremental = true
-        }
     }
 
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.7.2"
-        animateExperimentalCompiler = true
+        kotlinCompilerExtensionVersion = "1.5.10"
     }
 
     buildFeatures {
-        compose true
+        compose = true
     }
 }
 
