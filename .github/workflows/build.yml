@@ -22,13 +22,17 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: actions/setup-android@v3
-        with:
-          api-level: 35
-          ndk-level: 25
-
-      - name: Accept Android licenses
-        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
+        run: |
+          ANDROID_ROOT="$HOME/android"
+          mkdir -p "$ANDROID_ROOT/cmdline-tools/latest"
+          cd /tmp
+          curl -f -L --max-time 300 -o sdk.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" || \
+          curl -f -L --max-time 300 -o sdk.zip "https://dl.google.com/android/repository/commandlinetools-linux-11174745_latest.zip" || true
+          unzip -q sdk.zip -d "$ANDROID_ROOT/cmdline-tools/latest"
+          rm sdk.zip
+          yes | "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.1" > /dev/null 2>&1 || true
+          echo "ANDROID_SDK_ROOT=$ANDROID_ROOT" >> $GITHUB_ENV
 
       - name: Build with Gradle
         run: ./gradlew assembleDebug
