@@ -48,14 +48,14 @@ dependencies {
     implementation("androidx.compose.material3:material3:1.3.0")
     implementation("androidx.compose.ui:ui:1.5.0")
     implementation("androidx.compose.ui:ui-graphics:1.5.0")
-    implementation("androidx.compose.material:material-icons-core:1.12.0")
-    implementation("androidx.compose.material:material-icons-extended:1.12.0")
+    implementation("androidx.compose.material:material-icons-core:1.7.5")
+    implementation("androidx.compose.material:material-icons-extended:1.7.5")
     // Coroutines for Android
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     // Lifecycle ViewModel Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.0")
     // Location
-    implementation("com.google.android.gms:play-services-location:21.1.1")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
     // OkHttp for HTTP requests
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // JSON parsing
