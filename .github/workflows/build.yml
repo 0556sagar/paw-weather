@@ -39,6 +39,7 @@ jobs:
         env:
           ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
           ORG_GRADLE_PROJECT_android: default
+        working-directory: app
         working-directory: .
 
       - name: Upload APK artifact
