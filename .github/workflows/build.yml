@@ -23,6 +23,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: actions/setup-android@v3
+        with:
+          api-level: 35
+          ndk-level: 25
 
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
