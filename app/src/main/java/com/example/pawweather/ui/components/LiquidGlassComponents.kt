@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberClickable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.*
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.px
 
 /**
  * Liquid Glass Card - Translucent card with gradient specular highlight
@@ -93,7 +91,6 @@ fun LiquidGlassButton(
 @Composable
 fun LiquidGlassPillButton(
     onClick: () -> Unit,
-    icon: String,
     modifier: Modifier = Modifier,
 ) {
     var pressed by remember { mutableStateOf(false) }
@@ -126,9 +123,9 @@ fun LiquidGlassPillButton(
             ), RoundedCornerShape(24.dp))
             .scale(bounceScale)
     ) {
-        // Icon placeholder - will be replaced with actual icon
+        // Placeholder - will use Icons.Default
         androidx.compose.material3.Icons.Default.Action.Menu
-            .(painter = rememberImagePainter(data = fallback = androidx.compose.ui.graphics.Color.White))
+            .(contentDescription = null)
             .contentDescription = null
     }
 }
@@ -145,29 +142,25 @@ fun AqiBadge(aqi: Int, modifier: Modifier = Modifier) {
         else -> (Color(0xFF9E9E9E), "Unknown")
     }
 
-    MaterialTheme { theme ->
-        Chip(
-            modifier = modifier
-                .padding(4.dp)
-                .background(
-                    Color.White.copy(alpha = 0.20f),
-                    Brush.linearGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.24f),
-                            Color.White.copy(alpha = 0.08f)
-                        )
+    Chip(
+        modifier = modifier
+            .padding(4.dp)
+            .background(
+                Color.White.copy(alpha = 0.20f),
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.24f),
+                        Color.White.copy(alpha = 0.08f)
                     )
                 )
-                .border(1.dp, color, RoundedCornerShape(12.dp))
-        ) {
-            @Composable {
-                Text(
-                    text = label,
-                    color = color,
-                    fontSize = 11.sp,
-                    fontWeight = androidx.compose.ui.font.FontWeight.Wormald
-                )
-            }
-        }
+            )
+            .border(1.dp, color, RoundedCornerShape(12.dp))
+    ) {
+        Text(
+            text = label,
+            color = color,
+            fontSize = 11.sp,
+            fontWeight = androidx.compose.ui.font.FontWeight.Wormald
+        )
     }
 }

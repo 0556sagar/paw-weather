@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.invdp
 import kotlin.math.*
 
 /**
@@ -136,7 +135,6 @@ private fun getNightDialogue(weatherCode: WeatherCode, isDay: Boolean): String {
 }
 
 private fun offsetOfDog(weatherCode: WeatherCode, isDay: Boolean): IntVector2 {
-    // Base position - center bottom of screen area
     return IntVector2(0, 60)
 }
 
@@ -145,11 +143,10 @@ private fun offsetOfDog(weatherCode: WeatherCode, isDay: Boolean): IntVector2 {
  */
 private fun drawDogBody(dogState: DogState, jumpProgress: Animatable<Float>) {
     val paint = Paint()
-    paint.color = Color("#FF6B49") // Cute dog fur color
+    paint.color = Color("#FF6B49")
     paint.style = Paint.Style.FILL
     paint.isAntiAlias = true
 
-    // Body - main ellipse
     val bodyWidth = 60f
     val bodyHeight = 40f
     val bounce = if (dogState.value == DogState.Happy.value) 1f + jumpProgress.value * 0.5f else 1f
@@ -157,28 +154,17 @@ private fun drawDogBody(dogState: DogState, jumpProgress: Animatable<Float>) {
     Canvas(
         modifier = Modifier
     ) {
-        // Body
-        drawRoundRect(
-            Rect(
-                origin = Offset(20 * bounce, 30 * bounce),
-                size = Size(bodyWidth * bounce, bodyHeight * bounce)
-            ),
-            corner = Radius(bodyHeight / 2f),
-            paint = paint
-        )
-
-        // Head
-        val headX = 5f * bounce
-        val headY = 15f * bounce
-        val headWidth = 35f * bounce
-        val headHeight = 30f * bounce
+        val bodyX = 20 * bounce
+        val bodyY = 30 * bounce
+        val bodyW = bodyWidth * bounce
+        val bodyH = bodyHeight * bounce
 
         drawRoundRect(
             Rect(
-                origin = Offset(headX, headY),
-                size = Size(headWidth, headHeight)
+                origin = Offset(bodyX, bodyY),
+                size = Size(bodyW, bodyH)
             ),
-            corner = Radius(headHeight / 2f),
+            corner = Radius(bodyH / 2f),
             paint = paint
         )
     }
@@ -188,17 +174,14 @@ private fun drawDogBody(dogState: DogState, jumpProgress: Animatable<Float>) {
  * Draw dog head details
  */
 private fun drawDogHead(dogState: DogState, jumpProgress: Animatable<Float>) {
-    // Eyes
     val eyeColor = if (dogState.value == DogState.Happy.value) Color.BLACK else Color("#888888")
 
     Canvas(modifier = Modifier.offset(Offset(12f, 12f))) {
-        // Left eye
         drawCircle(
             center = Offset(0f, 0f),
             radius = 4f,
             paint = Paint().apply { color = eyeColor }
         )
-        // Pupil
         drawCircle(
             center = Offset(0f, 0f),
             radius = 2f,
@@ -207,13 +190,11 @@ private fun drawDogHead(dogState: DogState, jumpProgress: Animatable<Float>) {
     }
 
     Canvas(modifier = Modifier.offset(Offset(-12f, 12f))) {
-        // Right eye
         drawCircle(
             center = Offset(0f, 0f),
             radius = 4f,
             paint = Paint().apply { color = eyeColor }
         )
-        // Pupil
         drawCircle(
             center = Offset(0f, 0f),
             radius = 2f,
@@ -257,7 +238,7 @@ private fun drawDogEars(dogState: DogState, earProgress: Animatable<Float>) {
  * Draw dog tail with wag animation
  */
 private fun drawDogTail(tailProgress: Animatable<Float>, weatherCode: WeatherCode, isDay: Boolean) {
-    val wagAngle = tailProgress.value * 90f // 0 to 90 degrees
+    val wagAngle = tailProgress.value * 90f
     val paint = Paint().apply {
         color = Color("#FF6B49")
         strokeWidth = 6f
@@ -266,13 +247,11 @@ private fun drawDogTail(tailProgress: Animatable<Float>, weatherCode: WeatherCod
     }
 
     Canvas(modifier = Modifier.offset(Offset(55f, 25f))) {
-        // Tail base
         drawCircle(
             center = Offset(0f, 0f),
             radius = 8f,
             paint = Paint().apply { color = Color("#FF6B49") }
         )
-        // Tail wag line
         drawLine(
             start = Offset(0f, 0f),
             end = Offset(wagAngle.cos() * 30f, wagAngle.sin() * 30f),
@@ -288,7 +267,6 @@ private fun drawDogAccessories(weatherCode: WeatherCode, isDay: Boolean) {
     when (weatherCode) {
         WeatherCode.CLEAR_DAY, WeatherCode.CLEAR_NIGHT -> {
             if (!isDay) {
-                // Nightcap at night
                 Canvas(modifier = Modifier.offset(Offset(-5f, -20f))) {
                     drawRoundRect(
                         Rect(origin = Offset(0f, 0f), size = Size(12f, 8f)),
@@ -299,14 +277,12 @@ private fun drawDogAccessories(weatherCode: WeatherCode, isDay: Boolean) {
             }
         }
         WeatherCode.DRIZZLE, WeatherCode.LIGHT_RAIN, WeatherCode.MODERATE_RAIN, WeatherCode.HEAVY_RAIN -> {
-            // Tiny umbrella
             Canvas(modifier = Modifier.offset(Offset(5f, -15f))) {
                 drawRoundRect(
                     Rect(origin = Offset(0f, 0f), size = Size(15f, 10f)),
                     corner = Radius(3f),
                     paint = Paint().apply { color = Color.BLUE }
                 )
-                // Handle
                 drawLine(
                     start = Offset(7f, 5f),
                     end = Offset(15f, 5f),
@@ -315,15 +291,12 @@ private fun drawDogAccessories(weatherCode: WeatherCode, isDay: Boolean) {
             }
         }
         WeatherCode.LIGHT_SNOW, WeatherCode.MODERATE_SNOW, WeatherCode.HEAVY_SNOW -> {
-            // Scarf
             Canvas(modifier = Modifier.offset(Offset(-15f, 25f))) {
-                // Red scarf
                 drawRoundRect(
                     Rect(origin = Offset(0f, 0f), size = Size(20f, 8f)),
                     corner = Radius(2f),
                     paint = Paint().apply { color = Color("#FF3366") }
                 )
-                // Knot details
                 drawLine(
                     start = Offset(-5f, -2f),
                     end = Offset(5f, -2f),
@@ -342,10 +315,8 @@ private fun drawDogAccessories(weatherCode: WeatherCode, isDay: Boolean) {
             }
         }
         WeatherCode.CLOUDY, WeatherCode.FOG -> {
-            // Sunglasses during cloudy but not too dark
             if (isDay) {
                 Canvas(modifier = Modifier.offset(Offset(-6f, 8f))) {
-                    // Glasses frame - left
                     drawArc(
                         Rect(origin = Offset(-6f, 2f), size = Size(10f, 8f)),
                         startAngle = -45f,
@@ -360,7 +331,6 @@ private fun drawDogAccessories(weatherCode: WeatherCode, isDay: Boolean) {
                         useCenter = false,
                         paint = Paint().apply { color = Color.BLACK; strokeWidth = 2f }
                     )
-                    // Glass lenses
                     drawCircle(center = Offset(-3f, 4f), radius = 3f, paint = Paint().apply { color = Color.LTGRAY })
                     drawCircle(center = Offset(3f, 4f), radius = 3f, paint = Paint().apply { color = Color.LTGRAY })
                 }

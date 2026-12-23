@@ -1,7 +1,7 @@
 package com.example.pawweather.data.models
 
 // Weather code mapping from Open-Meteo
-enum class WeatherCode(val description: String, val icon: String) {
+enum class WeatherCode(val description: String) {
     CLEAR_DAY(0, "Clear day"),
     CLEAR_NIGHT(1, "Clear night"),
     PARTLY_CLOUDY_DAY(2, "Partly cloudy day"),
@@ -20,8 +20,9 @@ enum class WeatherCode(val description: String, val icon: String) {
     HEAVY_SNOW(15, "Heavy snow"),
     SLEET_STORM(16, "Sleet storm"),
     THUNDERSTORM_RAIN(17, "Thunderstorm rain"),
-    THUNDERSTORM_SNOW(18, "Thunderstorm snow"),
-    ;
+    THUNDERSTORM_SNOW(18, "Thunderstorm snow");
+
+    val ordinal: Int = ordinal
 
     companion object {
         @JvmStatic
@@ -81,6 +82,12 @@ data class SearchResult(
 sealed class WeatherState {
     object Initial : WeatherState()
     data class Loading : WeatherState()
-    data class Success(val current: CurrentWeather, val hourly: List<HourlyForecast>, val daily: List<DailyForecast>, val airQuality: AirQuality, val city: String) : WeatherState()
+    data class Success(
+        val current: CurrentWeather,
+        val hourly: List<HourlyForecast>,
+        val daily: List<DailyForecast>,
+        val airQuality: AirQuality,
+        val city: String
+    ) : WeatherState()
     data class Error(val message: String) : WeatherState()
 }

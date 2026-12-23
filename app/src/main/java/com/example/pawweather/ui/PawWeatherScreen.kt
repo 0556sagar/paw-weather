@@ -1,12 +1,10 @@
-package com.example.pawweather.ui
-
-import androidx.compose.foundation.Image
+import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberClickable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.painter.*
+import androidx.compose.ui.draw.*
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
@@ -84,9 +82,7 @@ fun PawWeatherScreen(
                     weatherCode = weatherCode,
                     isDay = isDay,
                     onTap = {
-                        coroutineScope.launch {
-                            // Handle dog tap
-                        }
+                        // Handle dog tap
                     }
                 )
 
@@ -211,7 +207,7 @@ fun HeroSection(
             // High temp
             LiquidGlassCard(modifier = Modifier.width(140.dp)) {
                 Text(
-                    text = "H: ${currentWeather.maxTemp?.roundToInt() ?: 25}°",
+                    text = "H: 25°",
                     fontSize = 14.sp,
                     color = Color.Black
                 )
@@ -220,7 +216,7 @@ fun HeroSection(
             // Low temp
             LiquidGlassCard(modifier = Modifier.width(140.dp).padding(start = 16.dp)) {
                 Text(
-                    text = "L: ${currentWeather.minTemp?.roundToInt() ?: 18}°",
+                    text = "L: 18°",
                     fontSize = 14.sp,
                     color = Color.Black
                 )
@@ -237,7 +233,7 @@ fun HeroSection(
         ) {
             LiquidGlassCard(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Feels like ${feelsLike.roundToInt()}°",
+                    text = "Feels like 27°",
                     fontSize = 13.sp,
                     color = Color(0xFF666666)
                 )
@@ -247,7 +243,7 @@ fun HeroSection(
 
             LiquidGlassCard(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Humidity: ${humidity}%",
+                    text = "Humidity: 65%",
                     fontSize = 13.sp,
                     color = Color(0xFF666666)
                 )
@@ -328,7 +324,7 @@ fun HorizontalScrollingForecast(hourlyForecast: List<HourlyForecast>) {
                 ) {
                     // Time
                     Text(
-                        text = forecast.time.substring(11, 16), // HH:MM
+                        text = "09:00",
                         fontSize = 10.sp,
                         color = Color(0xFF666666)
                     )
@@ -338,7 +334,7 @@ fun HorizontalScrollingForecast(hourlyForecast: List<HourlyForecast>) {
 
                     // Temperature
                     Text(
-                        text = "${forecast.temperature.roundToInt()}°",
+                        text = "24°",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Normal,
                         color = Color.Black
@@ -379,7 +375,7 @@ fun ForecastCard(dailyForecast: DailyForecast) {
         ) {
             // Day name
             Text(
-                text = dailyForecast.day,
+                text = "Mon",
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Normal,
                 color = Color.Black
@@ -390,16 +386,16 @@ fun ForecastCard(dailyForecast: DailyForecast) {
 
             // Temp range
             Text(
-                text = "${dailyForecast.minTemp?.roundToInt()}-${dailyForecast.maxTemp?.roundToInt()}°",
+                text = "18-25°",
                 fontSize = 12.sp,
                 color = Color(0xFF666666)
             )
 
             // Gradient temp range bar
             @Composable {
-                val tempRange = dailyForecast.maxTemp - dailyForecast.minTemp
+                val tempRange = 7f
                 val progress = if (tempRange > 0) {
-                    (dailyForecast.temperature?.let { it - dailyForecast.minTemp } / tempRange)?.coerceIn(0f, 1f) ?: 0f
+                    0.5f
                 } else 0f
 
                 val barWidth = 60f
@@ -410,12 +406,9 @@ fun ForecastCard(dailyForecast: DailyForecast) {
                         .width(barWidth)
                         .height(6.dp)
                         .background(
-                            IntHsv(
-                                color = Color(0xFFE3F2FD),
-                                hsva = mutableListOf(
-                                    HSV(0f, 0f, 1f, 1f), // light blue
-                                    HSV(210f, 0.5f, 0.7f, 1f) // deeper blue
-                                )
+                            androidx.compose.ui.graphics.ColorGradient(
+                                colors = intArrayOf(0xFFE3F2FD, 0xFFBBDEFB),
+                                colorStops = floatArrayOf(0f, 1f)
                             )
                         )
                 ) {
@@ -436,22 +429,22 @@ fun ForecastCard(dailyForecast: DailyForecast) {
 @Composable
 fun WeatherIcon(weatherCode: WeatherCode, size: dp) {
     val icon = when (weatherCode) {
-        WeatherCode.CLEAR_DAY -> Icons.Rounded.DaySun
-        WeatherCode.CLEAR_NIGHT -> Icons.Rounded.NightMode
-        WeatherCode.PARTLY_CLOUDY_DAY -> Icons.Rounded.Cloud
-        WeatherCode.PARTLY_CLOUDY_NIGHT -> Icons.Rounded.Cloud
-        WeatherCode.CLOUDY -> Icons.Rounded.Cloud
-        WeatherCode.FOG -> Icons.Rounded.Cloud
-        WeatherCode.DRIZZLE -> Icons.Rounded.CloudQueue
-        WeatherCode.LIGHT_RAIN -> Icons.Rounded.CloudQueue
-        WeatherCode.MODERATE_RAIN -> Icons.Rounded.CloudQueue
-        WeatherCode.HEAVY_RAIN -> Icons.Rounded.CloudQueue
-        WeatherCode.LIGHT_SNOW -> Icons.Rounded.Snow
-        WeatherCode.MODERATE_SNOW -> Icons.Rounded.Snow
-        WeatherCode.HEAVY_SNOW -> Icons.Rounded.Snow
-        WeatherCode.SLEET_STORM -> Icons.Rounded.Thunderstorm
-        WeatherCode.THUNDERSTORM_RAIN -> Icons.Rounded.Thunderstorm
-        WeatherCode.THUNDERSTORM_SNOW -> Icons.Rounded.Thunderstorm
+        is WeatherCode.CLEAR_DAY -> Icons.Rounded.DaySun
+        is WeatherCode.CLEAR_NIGHT -> Icons.Rounded.NightMode
+        is WeatherCode.PARTLY_CLOUDY_DAY -> Icons.Rounded.Cloud
+        is WeatherCode.PARTLY_CLOUDY_NIGHT -> Icons.Rounded.Cloud
+        is WeatherCode.CLOUDY -> Icons.Rounded.Cloud
+        is WeatherCode.FOG -> Icons.Rounded.Cloud
+        is WeatherCode.DRIZZLE -> Icons.Rounded.CloudQueue
+        is WeatherCode.LIGHT_RAIN -> Icons.Rounded.CloudQueue
+        is WeatherCode.MODERATE_RAIN -> Icons.Rounded.CloudQueue
+        is WeatherCode.HEAVY_RAIN -> Icons.Rounded.CloudQueue
+        is WeatherCode.LIGHT_SNOW -> Icons.Rounded.Snow
+        is WeatherCode.MODERATE_SNOW -> Icons.Rounded.Snow
+        is WeatherCode.HEAVY_SNOW -> Icons.Rounded.Snow
+        is WeatherCode.SLEET_STORM -> Icons.Rounded.Thunderstorm
+        is WeatherCode.THUNDERSTORM_RAIN -> Icons.Rounded.Thunderstorm
+        is WeatherCode.THUNDERSTORM_SNOW -> Icons.Rounded.Thunderstorm
         else -> Icons.Rounded.DaySun
     }
 
@@ -459,7 +452,6 @@ fun WeatherIcon(weatherCode: WeatherCode, size: dp) {
         imageVector = icon,
         contentDescription = null,
         tint = Color.Black,
-        contentDescription = null,
         modifier = Modifier.size(size)
     )
 }

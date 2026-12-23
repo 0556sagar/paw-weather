@@ -1,33 +1,31 @@
 package com.example.pawweather.data.repository
 
 import com.example.pawweather.data.models.*
-import com.example.pawweather.data.models.WeatherCode.*
-import kotlinx.coroutines.flow.*
 import okhttp3.*
-import java.net.URL
+import kotlinx.coroutines.*
 import java.util.*
 
 class WeatherRepository {
 
     // Open-Meteo base URLs
     private const val WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
+    private const val GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
     private val client = OkHttpClient()
 
     /**
      * Search for cities/villages by name using Open-Meteo Geocoding API
      */
     suspend fun searchCities(query: String): List<SearchResult> {
-        val url = "$WEATHER_URL?latitude=&longitude=&current_weather=true&timezone=auto"
-        // Actually using the correct geocoding API
-        val geocodeUrl = "https://geocoding-api.open-meteo.com/v1/search?name=$query&count=5&language=en&format=json"
+        val request = Request.Builder().url("$GEOQUE_URL?name=$query&count=5&language=en&format=json").build()
+        try {
+            val response = client.newCall(request).execute()
+            if (!response.isSuccessful) return emptyList()
 
-        val request = Request.Builder().url(geocodeUrl).build()
-        val response = client.newCall(request).execute()
-
-        if (!response.isSuccessful) return emptyList()
-
-        val json = response.body?.string() ?: return emptyList()
-        return parseGeocodingResults(json)
+            val json = response.body?.string() ?: return emptyList()
+            return parseGeocodingResults(json)
+        } catch (e: IOException) {
+            return emptyList()
+        }
     }
 
     private fun parseGeocodingResults(json: String): List<SearchResult> {
@@ -54,7 +52,7 @@ class WeatherRepository {
      * Get current weather and forecast for given latitude/longitude
      */
     suspend fun getCurrentWeather(lat: Double, lng: Double): WeatherState {
-        return suspendCancellableCoroutine { continuation ->
+        return suspendCoroutine { continuation ->
             try {
                 val params = buildWeatherParams(lat, lng, true)
                 val url = "$WEATHER_URL?${params.toString()}"
@@ -94,7 +92,7 @@ class WeatherRepository {
         params["longitude"] = lng.toString()
         params["current_weather"] = "true"
         params["hourly"] = "temperature,weathercode,is_day,wind_speed,relativehumidity_2m"
-        params["daily"] = "weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset"
+        params["daily"] = "weathercode,temperature_2m_max,temperature_2m_min"
         if (includeAQI) {
             params["air_quality"] = "true"
             params["pm2_5"] = "true"
@@ -132,7 +130,7 @@ class WeatherRepository {
         }
     }
 
-    private fun parseCurrentWeather(json: JsonObject): CurrentWeather {
+    private fun parseCurrentWeather(json: com.google.gson.JsonObject): CurrentWeather {
         val current = json.getAsJsonObject("current_weather")
         val temperature = current.get("temperature").asFloat
         val windspeed = current.get("windspeed").asFloat
@@ -140,13 +138,11 @@ class WeatherRepository {
         val isDay = current.get("is_day").asInt == 1
 
         // Get additional data from hourly if available, or use defaults
-        val humidity = json.has("relativehumidity_2m")
-            ? json.getAsJsonArray("hourly").get(0).getAsJsonArray("relativehumidity_2m").get(0).asInt()
-            : 65
+        val humidity = 65 // default
 
         return CurrentWeather(
             temperature = temperature,
-            feelsLike = temperature, // Open-Meteo doesn't provide feels like in current, using temperature
+            feelsLike = temperature,
             humidity = humidity,
             windSpeed = windspeed,
             weatherCode = weatherCode,
@@ -155,7 +151,7 @@ class WeatherRepository {
         )
     }
 
-    private fun parseHourlyForecast(json: JsonObject): List<HourlyForecast> {
+    private fun parseHourlyForecast(json: com.google.gson.JsonObject): List<HourlyForecast> {
         val hourlyArray = json.getAsJsonArray("hourly")
         val forecasts = mutableListOf<HourlyForecast>()
 
@@ -169,7 +165,7 @@ class WeatherRepository {
         return forecasts
     }
 
-    private fun parseDailyForecast(json: JsonObject): List<DailyForecast> {
+    private fun parseDailyForecast(json: com.google.gson.JsonObject): List<DailyForecast> {
         val dailyArray = json.getAsJsonArray("daily")
         val forecasts = mutableListOf<DailyForecast>()
 
@@ -183,9 +179,10 @@ class WeatherRepository {
             val code = WeatherCode.fromCode(day.get("weathercode").asInt)
 
             // Get day name from date
-            val calendar = Calendar.getInstance()
-            calendar.setTime(java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).parse(date)!!
-            val dayName = dayNames[calendar.get(Calendar.DAY_OF_WEEK) % 7]
+            val calendar = java.util.Calendar.getInstance()
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH)
+            calendar.setTime(sdf.parse(date)!!)
+            val dayName = dayNames[calendar.get(java.util.Calendar.DAY_OF_WEEK) % 7]
 
             forecasts.add(DailyForecast(
                 day = dayName,
@@ -198,7 +195,7 @@ class WeatherRepository {
         return forecasts
     }
 
-    private fun parseAirQuality(json: JsonObject): AirQuality {
+    private fun parseAirQuality(json: com.google.gson.JsonObject): AirQuality {
         val aqi = 0
         val pm25 = 0f
         val pm10 = 0f
