@@ -34,6 +34,15 @@ jobs:
           "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.1" > /dev/null 2>&1 || true
           echo "ANDROID_SDK_ROOT=$ANDROID_ROOT" >> $GITHUB_ENV
 
+      - name: Install Gradle wrapper
+        run: |
+          cd app
+          if [ ! -f "./gradlew" ]; then
+            curl -s "https://services.gradle.org/distributions/gradle-8.4-bin.zip" -o /tmp/gradle-8.4-bin.zip
+            unzip -q /tmp/gradle-8.4-bin.zip -d /tmp/gradle-8.4
+            /tmp/gradle-8.4/bin/gradle wrapper --gradle-version 8.4
+          fi
+
       - name: Build with Gradle
         run: ./gradlew assembleDebug
         env:
