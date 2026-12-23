@@ -26,11 +26,11 @@ jobs:
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
       - name: Set up Android SDK
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: actions/setup-android@v3
         with:
           api-level: 35
-          profile: google_apis
-          arch: x86_64
+          ndk: '25.1.8937393'
+          cmake: '3.18.1'
 
       - name: Cache Gradle dependencies
         uses: actions/cache@v4
@@ -48,6 +48,7 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew assembleDebug
         env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
           ORG_GRADLE_PROJECT_android: default
 
       - name: Upload APK artifact
