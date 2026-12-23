@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Paw Weather</string>
+    <string name="action_search">Search</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="location_permission_title">Location Permission</string>
+    <string name="location_permission_message">This app needs location permission to get weather for your current location.</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+</resources>
