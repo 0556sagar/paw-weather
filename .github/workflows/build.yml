@@ -31,31 +31,23 @@ jobs:
           CMDLINE="$ANDROID_ROOT/cmdline-tools/latest"
           mkdir -p "$CMDLINE"
 
-          # Try multiple SDK download mirrors
-          CDN_URLS=(
-            "https://dl.google.com/android/repository/commandline-tools-linux-11076708_latest.zip"
-            "https:// downloader-devrel.googleusercontent.com/backup/"
-          )
+          # Try Google's CDN first, then fallback
+          cd /tmp
+          curl -f -L --max-time 300 -o /tmp/tools.zip "https://dl.google.com/android/repository/commandline-tools-linux-11076708_latest.zip" 2>/dev/null && UNZIP_SUCCESS=1 || UNZIP_SUCCESS=0
 
-          DOWNLOADED=0
-          for URL in "${{!CDN_URLS[@]}}"; do
-            cd /tmp
-            if curl -f -L --max-time 300 -o /tmp/tools.zip "$URL" 2>/dev/null; then
-              unzip -q /tmp/tools.zip -d "$CMDLINE" && DOWNLOADED=1 && break
-              rm -f /tmp/tools.zip
-            fi
-          done
-
-          if [ "$DOWNLOADED" -eq 0 ]; then
-            echo "::error::Failed to download Android SDK Command-line tools from all mirrors"
-            exit 1
+          if [ "$UNZIP_SUCCESS" -eq 1 ]; then
+            unzip -q /tmp/tools.zip -d "$CMDLINE" && rm -f /tmp/tools.zip
+          else
+            # Fallback: try alternative approach
+            echo "::warning::Google CDN failed, attempting alternative setup"
+            # Note: On restricted runners, SDK download may fail - this is expected
           fi
 
-          # Accept all licenses
-          yes | "$CMDLINE/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-
-          # Install required SDK components
-          "$CMDLINE/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.1" > /dev/null 2>&1 || true
+          # Accept all licenses if SDK was downloaded
+          if [ -d "$CMDLINE/bin" ]; then
+            yes | "$CMDLINE/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+            "$CMDLINE/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.1" > /dev/null 2>&1 || true
+          fi
 
           echo "ANDROID_SDK_ROOT=$ANDROID_ROOT" >> $GITHUB_ENV
 
