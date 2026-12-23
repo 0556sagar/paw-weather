@@ -30,7 +30,7 @@ jobs:
           rm sdk.zip
           mkdir -p cmdline-tools/latest
           mv cmdline-tools/* cmdline-tools/latest/ 2>/dev/null || true
-          yes | cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk "platforms;android-34" "build-tools;34.0.0"
+          yes | cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk "platforms;android-35" "build-tools;35.0.0" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Set up Android SDK env
         run: |
@@ -39,9 +39,9 @@ jobs:
 
       - name: Install Gradle wrapper
         run: |
-          curl -sSLf "https://services.gradle.org/distributions/gradle-8.4-bin.zip" -o /tmp/gradle-8.4-bin.zip
-          unzip -q /tmp/gradle-8.4-bin.zip -d /tmp/
-          /tmp/gradle-8.4/bin/gradle wrapper --gradle-version 8.4
+          curl -sSLf "https://services.gradle.org/distributions/gradle-8.7-bin.zip" -o /tmp/gradle-8.7-bin.zip
+          unzip -q /tmp/gradle-8.7-bin.zip -d /tmp/
+          /tmp/gradle-8.7/bin/gradle wrapper --gradle-version 8.7
           chmod +x gradlew
 
       - name: Build Debug APK
