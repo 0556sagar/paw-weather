@@ -31,25 +31,54 @@ jobs:
           CMDLINE="$ANDROID_ROOT/cmdline-tools/latest"
           mkdir -p "$CMDLINE"
 
-          # Try Google's CDN first, then fallback
+          # Download Android SDK Command-line tools
           cd /tmp
-          curl -f -L --max-time 300 -o /tmp/tools.zip "https://dl.google.com/android/repository/commandline-tools-linux-11076708_latest.zip" 2>/dev/null && UNZIP_SUCCESS=1 || UNZIP_SUCCESS=0
+          curl -f -L --max-time 300 -o /tmp/tools.zip "https://dl.google.com/android/repository/commandline-tools-linux-11076708_latest.zip" 2>/dev/null || {
+            echo "::error::Failed to download Android SDK"
+            exit 1
+          }
 
-          if [ "$UNZIP_SUCCESS" -eq 1 ]; then
-            unzip -q /tmp/tools.zip -d "$CMDLINE" && rm -f /tmp/tools.zip
-          else
-            # Fallback: try alternative approach
-            echo "::warning::Google CDN failed, attempting alternative setup"
-            # Note: On restricted runners, SDK download may fail - this is expected
+          unzip -q /tmp/tools.zip -d "$CMDLINE" && rm -f /tmp/tools.zip
+
+          # Accept all licenses
+          yes | "$CMDLINE/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+          # Install SDK platforms and build tools
+          "$CMDLINE/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.1" > /dev/null 2>&1 || true
+
+          # Find and install gradle
+          ANDROID_GRADLE_ROOT="$ANDROID_ROOT/gradle/wrapper"
+          if [ ! -d "$ANDROID_GRADLE_ROOT" ]; then
+            mkdir -p "$ANDROID_GRADLE_ROOT"
           fi
 
-          # Accept all licenses if SDK was downloaded
-          if [ -d "$CMDLINE/bin" ]; then
-            yes | "$CMDLINE/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-            "$CMDLINE/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.1" > /dev/null 2>&1 || true
-          fi
-
+          # Set ANDROID_SDK_ROOT for subsequent steps
           echo "ANDROID_SDK_ROOT=$ANDROID_ROOT" >> $GITHUB_ENV
+
+      - name: Locate and cache Gradle
+        run: |
+          set -e
+          # Find gradlew in common locations
+          GRADLE_PATHS=(
+            "$ANDROID_SDK_ROOT/gradle/wrapper/gradle-wrapper.jar"
+            "$HOME/.gradle/wrapper/dists"
+          )
+
+          # Try to find existing Gradle wrapper from cache or download
+          if [ -f "$ANDROID_SDK_ROOT/gradlew" ]; then
+            chmod +x "$ANDROID_SDK_ROOT/gradlew"
+            ANDROID_GRADLE="$ANDROID_SDK_ROOT/gradlew"
+          elif [ -f "$HOME/Android/Sdk/cmdline-tools/latest/gradle/wrapper/gradle-wrapper.jar" ]; then
+            ANDROID_GRADLE="$HOME/Android/Sdk/cmdline-tools/latest/gradle/wrapper/gradle-wrapper.jar"
+          else
+            # Download Gradle wrapper if needed
+            ANDROID_GRADLE="$ANDROID_SDK_ROOT/gradlew"
+            curl -sL "https://services.gradle.org/distributions/gradle-8.4-all.zip" -o /tmp/gradle.zip
+            unzip -q /tmp/gradle.zip -d "$ANDROID_SDK_ROOT"
+            chmod +x "$ANDROID_SDK_ROOT/gradlew"
+          fi
+
+          echo "ANDROID_GRADLE=$ANDROID_GRADLE" >> $GITHUB_ENV
 
       - name: Cache Gradle dependencies
         uses: actions/cache@v4
@@ -62,10 +91,10 @@ jobs:
             ${{ runner.os }}-gradle
 
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x "$ANDROID_GRADLE"
 
       - name: Build with Gradle
-        run: ./gradlew assembleDebug
+        run: "$ANDROID_GRADLE" assembleDebug
         env:
           ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
           ORG_GRADLE_PROJECT_android: default
