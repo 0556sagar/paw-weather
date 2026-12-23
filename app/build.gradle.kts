@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.pawweather.app"
+    namespace = "com.example.pawweather"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.pawweather.app"
+        applicationId = "com.example.pawweather"
         minSdk = 21
         targetSdk = 35
         versionCode = 1
