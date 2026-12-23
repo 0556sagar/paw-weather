@@ -5,7 +5,8 @@
     <color name="day_surface">#64B5F6</color>
     <color name="night_primary">#0B1026</color>
     <color name="night_surface">#1B2748</color>
-    <color="accent_orange">#FF9800</color>
+    <color name="accent_orange">#FF9800</color>
     <color name="aq_good">#4CAF50</color>
     <color name="aq_moderate">#FFC107</color>
     <color name="aq_poor">#FF5252</color>
+</resources>
