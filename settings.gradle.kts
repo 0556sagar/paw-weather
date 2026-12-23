@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "paw-weather"
-include ':app'
+include(":app")
