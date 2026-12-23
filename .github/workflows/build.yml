@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -24,57 +24,20 @@ jobs:
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
-      - name: Install Android SDK (Standalone)
+      - name: Install Android SDK
         run: |
           ANDROID_ROOT="$HOME/android"
-          CMDLINE="$ANDROID_ROOT/cmdline-tools/latest"
-          mkdir -p "$CMDLINE"
-
-          # Download Android SDK Command-line tools
+          mkdir -p "$ANDROID_ROOT/cmdline-tools/latest"
           cd /tmp
-          if curl -f -L --max-time 300 -o /tmp/tools.zip "https://dl.google.com/android/repository/commandline-tools-linux-11076708_latest.zip" 2>/dev/null; then
-            unzip -q /tmp/tools.zip -d "$CMDLINE" && rm -f /tmp/tools.zip
-          else
-            echo "::error::Failed to download Android SDK Command-line tools"
-            exit 1
-          fi
-
-          # Accept all licenses
-          yes | "$CMDLINE/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-
-          # Install SDK platforms and build tools
-          "$CMDLINE/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.1" > /dev/null 2>&1 || true
-
-          # Set ANDROID_SDK_ROOT for subsequent steps
+          curl -f -L --max-time 300 -o sdk.zip "https://dl.google.com/android/repository/commandline-tools-linux-11076708_latest.zip"
+          unzip -q sdk.zip -d "$ANDROID_ROOT/cmdline-tools/latest"
+          rm sdk.zip
+          yes | "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.1" > /dev/null 2>&1 || true
           echo "ANDROID_SDK_ROOT=$ANDROID_ROOT" >> $GITHUB_ENV
 
-      - name: Locate and cache Gradle
-        run: |
-          if [ -f "$ANDROID_SDK_ROOT/gradlew" ]; then
-            chmod +x "$ANDROID_SDK_ROOT/gradlew"
-            ANDROID_GRADLE="$ANDROID_SDK_ROOT/gradlew"
-          else
-            ANDROID_GRADLE="$HOME/android/gradlew"
-            chmod +x "$ANDROID_GRADLE"
-          fi
-
-          echo "ANDROID_GRADLE=$ANDROID_GRADLE" >> $GITHUB_ENV
-
-      - name: Cache Gradle dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.kts', '**/*.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x "$ANDROID_GRADLE"
-
       - name: Build with Gradle
-        run: "$ANDROID_GRADLE" assembleDebug
+        run: ./gradlew assembleDebug
         env:
           ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
           ORG_GRADLE_PROJECT_android: default
