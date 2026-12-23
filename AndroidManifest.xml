@@ -8,9 +8,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-    <!-- Permission for foreground location (for weather updates) -->
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
-
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -32,15 +29,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Receiver for location updates -->
-        <receiver
-            android:name="com.example.pawweather.WeatherBroadcastReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.example.pawweather.WEATHER_UPDATE" />
-            </intent-filter>
-        </receiver>
 
     </application>
 
